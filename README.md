@@ -1,5 +1,26 @@
 # @zesun33/mcp-verilog
 
+<!-- BEGIN GENERATED PROJECT GUIDE -->
+
+## Purpose and first steps
+
+Lint, compile, and simulate Verilog/SystemVerilog through an MCP server.
+
+**Who it is for:** Hardware engineers using an MCP-capable client or coding agent.
+
+**First task:** Configure the server in your MCP client, then call `verilog_toolchain_info` before running a design.
+
+**What to expect:** Compiler/simulator availability, followed by diagnostics and testbench outcomes.
+
+**Current scope:** Published MCP server. The npx command starts a stdio server that waits for a client; EDA execution also needs its documented host/container tools.
+
+**Start here:** [Runtime requirements and configuration](README.md#execution-runtime).
+
+**Related projects:** [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review), [mcp-cocotb](https://github.com/zesun33/mcp-cocotb), [eda-docker-images](https://github.com/zesun33/eda-docker-images).
+
+[Choose another project](https://github.com/zesun33/personal-projects/blob/main/GETTING_STARTED.md).
+<!-- END GENERATED PROJECT GUIDE -->
+
 > Model Context Protocol (MCP) server for Verilog and SystemVerilog hardware development.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
@@ -23,6 +44,8 @@ For the complete hardware-agent setup, use `npx -y @zesun33/create-hw-agent my-a
 
 ## ⚡ Quick Tour: See It in Action
 
+The examples below illustrate tool requests and result fields. Timings, counts, and scores depend on the input and runtime; they are not guaranteed outcomes or fresh verification results.
+
 ### Why AI Agents Need `mcp-verilog`
 | Without `mcp-verilog` (Raw Shell) | With `mcp-verilog` (Structured MCP) |
 | :--- | :--- |
@@ -31,7 +54,7 @@ For the complete hardware-agent setup, use `npx -y @zesun33/create-hw-agent my-a
 | Broken `while(1)` simulation hangs the agent/IDE | **Timeout kill-switch** (`timedOut: true`) |
 | Requires manual host install of 5+ C++ EDA packages | **Zero host install** (isolated rootless Podman) |
 
-### Real Agent Scenarios in 60 Seconds
+### Example tool requests and results
 
 #### 1. Probing the Toolchain (Zero-Config Verification)
 ```json
