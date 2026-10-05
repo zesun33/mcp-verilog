@@ -220,3 +220,7 @@ Run specific test tiers:
 npm run test:unit       # Unit tests (regex parsers & contract)
 npm test                # All tests (including Podman integration)
 ```
+
+## npm releases
+
+See [RELEASING.md](https://github.com/zesun33/mcp-verilog/blob/main/RELEASING.md) for GitHub Actions dry runs and trusted publishing.
