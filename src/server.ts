@@ -83,7 +83,7 @@ export function createServer(runner: ToolRunner = new ToolRunner()): Server {
     {
       name: "verilog_simulate",
       description:
-        "Compiles and runs a behavioral testbench simulation using iverilog + vvp. Captures runtime assertions ($fatal), testbench errors, and protects against infinite loops with a timeout.",
+        "Compiles and runs a behavioral testbench simulation using iverilog + vvp. Check behavioralStatus separately. PASS needs a testbench PASS: or SUCCESS: marker and no errors. Silent or smoke-only runs are INCONCLUSIVE.",
       inputSchema: {
         type: "object",
         properties: {
@@ -166,7 +166,7 @@ export function createServer(runner: ToolRunner = new ToolRunner()): Server {
     {
       name: "verilog_generate_tb",
       description:
-        "Generates a testbench skeleton (clock/reset harness, DUT instantiation, VCD dump, PASS/$finish) from a Verilog module's port list, with a TODO for design-specific assertions.",
+        "Generates a testbench skeleton (clock/reset harness, DUT instantiation, VCD dump, SMOKE/$finish) from a Verilog module's port list, with a TODO for design-specific assertions.",
       inputSchema: {
         type: "object",
         properties: {

@@ -13,6 +13,9 @@ export async function runCompile(
   if (files.length === 0) {
     return {
       success: false,
+      behavioralStatus: "NOT_RUN",
+      exitCode: 1,
+      timedOut: false,
       compiler,
       diagnostics: [],
       rawOutput: "Error: No files specified for compilation.",
@@ -31,7 +34,10 @@ export async function runCompile(
     const diagnostics = parseVerilatorOutput(rawCombined);
 
     return {
-      success: res.exitCode === 0 && !diagnostics.some((d) => d.severity === "error"),
+      behavioralStatus: "NOT_RUN",
+      exitCode: res.exitCode,
+      timedOut: res.timedOut,
+      success: res.exitCode === 0 && !res.timedOut && !diagnostics.some((d) => d.severity === "error"),
       compiler: "verilator",
       diagnostics,
       rawOutput: rawCombined,
@@ -50,7 +56,10 @@ export async function runCompile(
   const diagnostics = parseIverilogOutput(rawCombined);
 
   return {
-    success: res.exitCode === 0 && diagnostics.length === 0,
+    behavioralStatus: "NOT_RUN",
+    exitCode: res.exitCode,
+    timedOut: res.timedOut,
+    success: res.exitCode === 0 && !res.timedOut && diagnostics.length === 0,
     compiler: "iverilog",
     diagnostics,
     rawOutput: rawCombined,

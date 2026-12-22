@@ -81,12 +81,15 @@ The examples below illustrate tool requests and result fields. Timings, counts, 
 }
 ```
 
-#### 3. Closed-Loop Testbench Simulation (318ms)
+#### 3. Testbench simulation
+
+`success` describes execution with no detected errors. Use `behavioralStatus` to evaluate the testbench. Compilation alone returns `NOT_RUN`. A clean simulation requires an explicit `PASS:` or `SUCCESS:` line to report a behavioral pass. The marker is a testbench claim. Inspect the assertions and run a negative control to evaluate its strength. A generated skeleton prints `SMOKE:` and stays `INCONCLUSIVE`.
 ```json
 // Tool Call: verilog_simulate {"files": ["counter.v", "counter_tb.v"], "top_module": "counter_tb"}
 {
   "success": true,
   "exitCode": 0,
+  "behavioralStatus": "PASS",
   "stdout": "PASS: Counter testbench completed successfully with count=5\n"
 }
 ```

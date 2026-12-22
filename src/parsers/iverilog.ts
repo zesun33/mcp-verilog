@@ -52,7 +52,7 @@ export function extractSimulationErrors(output: string): string[] {
     if (
       trimmed.startsWith("$fatal") ||
       trimmed.includes("FATAL") ||
-      trimmed.startsWith("ERROR:") ||
+      /^(ERROR|FAIL|FAILED)\b/i.test(trimmed) ||
       trimmed.includes("Assertion failed") ||
       trimmed.includes("FAILED")
     ) {

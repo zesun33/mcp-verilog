@@ -17,6 +17,9 @@ export interface LintResult {
 }
 
 export interface CompileResult {
+  behavioralStatus: "NOT_RUN";
+  timedOut: boolean;
+  exitCode: number;
   success: boolean;
   compiler: "iverilog" | "verilator";
   diagnostics: Diagnostic[];
@@ -24,6 +27,7 @@ export interface CompileResult {
 }
 
 export interface SimulationResult {
+  behavioralStatus: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
   success: boolean;
   exitCode: number;
   timedOut: boolean;

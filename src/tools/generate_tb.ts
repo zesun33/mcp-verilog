@@ -125,7 +125,7 @@ function decl(port: TbPort, tbType: "reg" | "wire"): string {
 
 /**
  * Generates a self-checking-skeleton testbench: clock/reset harness,
- * DUT instantiation, VCD dump, run cycles, PASS + $finish, and a TODO
+ * DUT instantiation, VCD dump, run cycles, SMOKE + $finish, and a TODO
  * placeholder for design-specific assertions.
  */
 export function generateTestbench(
@@ -175,7 +175,7 @@ ${clkInit}${resetSeq}${inputInit ? inputInit + "\n" : ""}
         #${cycles * 10};
         // TODO: check outputs against expected values, e.g.
         // if (count == 8'd0) $fatal(1, "FAIL: ...");
-        $display("PASS: ${topModule} smoke test completed");
+        $display("SMOKE: ${topModule} smoke test completed");
         $finish(0);
     end
 endmodule

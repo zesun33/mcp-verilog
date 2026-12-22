@@ -1,4 +1,6 @@
 import test from "node:test";
+import { ToolRunner } from "../src/runner.js";
+import { runSimulate } from "../src/tools/simulate.js";
 import assert from "node:assert/strict";
 import { parseVeribleOutput } from "../src/parsers/verible.js";
 import { parseIverilogOutput, extractSimulationErrors } from "../src/parsers/iverilog.js";
@@ -212,4 +214,23 @@ test("generateTestbench emits clock/reset harness and DUT instance", () => {
   assert.match(gen.testbench, /\.y\(y\)/);
   assert.match(gen.testbench, /\$dumpfile\("alu_tb\.vcd"\)/);
   assert.match(gen.testbench, /TODO/);
+});
+
+test("testbench markers cannot override conflicts, timeouts or failed processes", async () => {
+  for (const [stdout, exitCode, timedOut, expected] of [
+    ["SUCCESS: checked", 0, false, "PASS"],
+    ["PASS: first\nFAIL: next", 0, false, "FAIL"],
+    ["ERROR ADD: wrong\nPASS: final", 0, false, "FAIL"],
+    ["PASS: early", 0, true, "INCONCLUSIVE"],
+    ["PASS:\n$finish", 0, false, "INCONCLUSIVE"],
+    ["PASS: early", 1, false, "INCONCLUSIVE"],
+    ["debug message references PASS: later", 0, false, "INCONCLUSIVE"],
+  ] as const) {
+    const runner = new ToolRunner();
+    runner.execute = async (command) => command === "iverilog"
+      ? { exitCode: 0, timedOut: false, stdout: "", stderr: "" }
+      : { exitCode, timedOut, stdout, stderr: "" };
+    const r = await runSimulate(runner, ["test.v"]);
+    assert.equal(r.behavioralStatus, expected);
+  }
 });

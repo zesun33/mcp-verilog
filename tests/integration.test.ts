@@ -32,6 +32,7 @@ test("Integration: verilog_compile validates correct counter", async () => {
   const res = await runCompile(runner, ["fixtures/counter.v"], undefined, "iverilog", process.cwd());
   assert.equal(res.success, true, `Compile failed: ${res.rawOutput}`);
   assert.equal(res.diagnostics.length, 0);
+  assert.equal(res.behavioralStatus, "NOT_RUN");
 });
 
 test("Integration: verilog_compile catches syntax errors in broken module", async () => {
@@ -60,6 +61,7 @@ test("Integration: verilog_simulate runs passing counter testbench", async () =>
 
   assert.equal(res.success, true, `Simulation failed: ${res.stderr}`);
   assert.equal(res.timedOut, false);
+  assert.equal(res.behavioralStatus, "PASS");
   assert.ok(res.stdout.includes("PASS: Counter testbench completed"), `Expected pass message, got: ${res.stdout}`);
 });
 
@@ -74,6 +76,7 @@ test("Integration: verilog_simulate catches fatal assertion failure", async () =
   );
 
   assert.equal(res.success, false);
+  assert.equal(res.behavioralStatus, "FAIL");
   assert.ok(res.errors.length > 0, "Should capture fatal error");
   assert.ok(res.errors.some((e) => e.includes("fatal") || e.includes("ASSERTION_FAILED")));
 });
@@ -98,7 +101,6 @@ test("Integration: verilog_wave_summary summarizes VCD from wave demo", async ()
   assert.ok(clk.transitions > 0, "Clock should toggle");
 
   await fs.promises.rm(path.join(process.cwd(), "waves.vcd"), { force: true });
-  await fs.promises.rm(path.join(process.cwd(), "build_sim.vvp"), { force: true });
 });
 
 test("Integration: verilog_wave_summary rejects missing VCD", async () => {
@@ -149,15 +151,28 @@ test("Integration: verilog_generate_tb round-trips through simulation", async ()
     process.cwd()
   );
   assert.equal(simRes.success, true, `Generated TB simulation failed: ${simRes.stderr}`);
-  assert.ok(simRes.stdout.includes("PASS: counter smoke test completed"));
+  assert.ok(simRes.stdout.includes("SMOKE: counter smoke test completed"));
+  assert.equal(simRes.behavioralStatus, "INCONCLUSIVE");
 
   await fs.promises.rm(path.join(process.cwd(), "gen_counter_tb.v"), { force: true });
   await fs.promises.rm(path.join(process.cwd(), "counter_tb.vcd"), { force: true });
-  await fs.promises.rm(path.join(process.cwd(), "build_sim.vvp"), { force: true });
 });
 
 test("Integration: verilog_generate_tb rejects unknown module", async () => {
   const gen = await runGenerateTestbench(["fixtures/counter.v"], "nope_missing", 10, undefined, process.cwd());
   assert.equal(gen.success, false);
   assert.ok(gen.errors.length > 0);
+});
+
+test("Integration: clean simulation exit without a testbench has no correctness evidence", async () => {
+  const r = await runSimulate(runner, ["fixtures/counter.v"], "counter", 10000, true, process.cwd());
+  assert.equal(r.success, true);
+  assert.equal(r.behavioralStatus, "INCONCLUSIVE");
+  assert.equal(r.vcdPath, undefined);
+});
+
+test("Integration: failed compilation never reports behavioral tests", async () => {
+  const r = await runSimulate(runner, ["fixtures/syntax_error.v"]);
+  assert.equal(r.success, false);
+  assert.equal(r.behavioralStatus, "NOT_RUN");
 });
