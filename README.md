@@ -21,6 +21,8 @@ Lint, compile, and simulate Verilog/SystemVerilog through an MCP server.
 [Choose another project](https://github.com/zesun33/personal-projects/blob/main/GETTING_STARTED.md).
 <!-- END GENERATED PROJECT GUIDE -->
 
+**Node.js 20+ is required for the locked dependencies.** Use Node.js 22 for development. With nvm, run `nvm install` in this checkout, then `npm ci --engine-strict` and `npm run build`.
+
 > Model Context Protocol (MCP) server for Verilog and SystemVerilog hardware development.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
